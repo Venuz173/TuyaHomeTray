@@ -1,0 +1,63 @@
+# Builds TuyaHomeTray.exe and attaches it to a GitHub Release.
+# How to use: on GitHub, create a new release with a tag like v0.4.0 and publish it.
+# A few minutes later the .zip files appear under the release's "Assets".
+
+name: Build release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write   # needed to attach files to the release
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Read version from the tag (v0.4.0 -> 0.4.0)
+        id: version
+        shell: pwsh
+        run: |
+          $v = "${{ github.event.release.tag_name }}".TrimStart('v', 'V')
+          "number=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Build standalone exe (works without installing .NET)
+        run: >
+          dotnet publish src/TuyaHomeTray/TuyaHomeTray.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:Version=${{ steps.version.outputs.number }}
+          -o publish/standalone
+
+      - name: Build small exe (needs .NET 10 Desktop Runtime)
+        run: >
+          dotnet publish src/TuyaHomeTray/TuyaHomeTray.csproj
+          -c Release -r win-x64 --self-contained false
+          -p:PublishSingleFile=true
+          -p:Version=${{ steps.version.outputs.number }}
+          -o publish/small
+
+      - name: Pack and attach to the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = "${{ steps.version.outputs.number }}"
+          $tag = "${{ github.event.release.tag_name }}"
+          $standalone = "TuyaHomeTray-$v-win-x64.zip"
+          $small = "TuyaHomeTray-$v-win-x64-small.zip"
+          Compress-Archive -Path publish/standalone/TuyaHomeTray.exe, LICENSE, README.md -DestinationPath $standalone
+          Compress-Archive -Path publish/small/TuyaHomeTray.exe, LICENSE, README.md -DestinationPath $small
+          gh release upload $tag $standalone $small --clobber
