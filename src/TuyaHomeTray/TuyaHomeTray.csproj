@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>TuyaHomeTray</RootNamespace>
+    <AssemblyName>TuyaHomeTray</AssemblyName>
+    <Version>0.4.0</Version>
+    <Product>Tuya Home Tray</Product>
+    <!-- Shown by Windows as the app name, e.g. in notifications and Task Manager -->
+    <AssemblyTitle>Tuya Home Tray</AssemblyTitle>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Logo for the window and tray icon, loaded at runtime -->
+    <EmbeddedResource Include="Assets\app.ico" LogicalName="TuyaHomeTray.app.ico" />
+  </ItemGroup>
+
+</Project>

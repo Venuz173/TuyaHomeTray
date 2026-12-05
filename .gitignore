@@ -1,0 +1,9 @@
+# Build output
+bin/
+obj/
+.vs/
+*.user
+
+# Never commit credentials
+config.json
+config.local.json
